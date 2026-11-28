@@ -67,10 +67,11 @@ stop_dhcp() {
 }
 
 wait_for_interface() {
-	# The driver may still be initializing the radio when the frontend starts.
-	# This runs in the background from launch.sh, so waiting costs the UI nothing.
+	# BasedOS loads the Wi-Fi driver at boot, so wlan0 is normally there; at the start of a boot it
+	# may still be coming up. Settings runs this in the foreground (PLAT_wifiEnable), so wait at most
+	# 5 s: if the driver failed, a longer wait would only freeze the menu.
 	n=0
-	while [ ! -d "/sys/class/net/$WIFI_INTERFACE" ] && [ "$n" -lt 100 ]; do
+	while [ ! -d "/sys/class/net/$WIFI_INTERFACE" ] && [ "$n" -lt 20 ]; do
 		sleep 0.25
 		n=$((n + 1))
 	done

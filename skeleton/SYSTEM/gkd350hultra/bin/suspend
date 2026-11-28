@@ -17,9 +17,16 @@ if pidof wpa_supplicant >/dev/null; then
 	"$SYSTEM_PATH/etc/wifi/wifi_init.sh" stop || true
 fi
 
->&2 echo "Suspending..."
-/usr/sbin/basedos-suspend
-sleep_retval=$?
+# The kernel can refuse a suspend for a moment (a wakeup event just pending, a driver busy):
+# try three times, 2 s apart, before reporting a failure (which NextUI turns into a power-off).
+sleep_retval=1
+for attempt in 1 2 3; do
+	>&2 echo "Suspending (attempt $attempt)..."
+	/usr/sbin/basedos-suspend
+	sleep_retval=$?
+	[ "$sleep_retval" = 0 ] && break
+	sleep 2
+done
 >&2 echo "Resumed from suspend ($sleep_retval)."
 
 if [ -x "$SYSTEM_PATH/bin/syncsettings.elf" ]; then

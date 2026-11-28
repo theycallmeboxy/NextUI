@@ -424,6 +424,14 @@ int PLAT_shouldWake(void) {
 		close(wake_fd);
 		wake_fd = -1;
 	}
+	// Presses made while the screen was off must not act once it's back on: drop what queued up.
+	if (should_wake) {
+		for (int i = 0; i < INPUT_COUNT; i++) {
+			if (input_fds[i] < 0)
+				continue;
+			while (read(input_fds[i], &event, sizeof(event)) == sizeof(event));
+		}
+	}
 	return should_wake;
 }
 
@@ -590,9 +598,12 @@ void PLAT_setRumble(int strength) {
 	effect.id = rumble_id;
 	effect.u.rumble.strong_magnitude = strength;
 	effect.u.rumble.weak_magnitude = strength;
-	effect.replay.length = 0xFFFF; // until stopped
+	effect.replay.length = 0; // memless force feedback: 0 plays until stopped
 	if (ioctl(rumble_fd, EVIOCSFF, &effect) < 0) {
 		LOG_error("PLAT_setRumble: EVIOCSFF failed: %s\n", strerror(errno));
+		// the pad may have gone (ENODEV): open it afresh next time
+		close(rumble_fd);
+		rumble_fd = -1;
 		rumble_id = -1;
 		return;
 	}
@@ -615,8 +626,13 @@ int PLAT_pickSampleRate(int requested, int max) {
 	return MIN(requested, max);
 }
 
+// minarch mutes before it has loaded the settings (InitSettings): muting needs none, and an
+// unmute then waits for InitSettings, which sets the saved volume itself.
 void PLAT_overrideMute(int mute) {
-	SetRawVolume(mute ? 0 : GetVolume() * 5);
+	if (mute)
+		SetRawVolume(0);
+	else if (InitializedSettings())
+		SetRawVolume(GetVolume() * 5);
 }
 
 ///////////////////////////////

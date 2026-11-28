@@ -152,6 +152,8 @@ int GetColortemp(void) { // 0-40
 	return settings->colortemperature;
 }
 int GetVolume(void) { // 0-20
+	if (!settings) // minarch mutes before InitSettings
+		return SETTINGS_DEFAULT_VOLUME;
 	if(settings->jack || settings->audiosink != AUDIO_SINK_DEFAULT)
 		return settings->headphones;
 
@@ -177,6 +179,8 @@ int GetJack(void) {
 }
 // monitored and set by thread in audiomon
 int GetAudioSink(void) {
+	if (!settings) // minarch mutes before InitSettings
+		return AUDIO_SINK_DEFAULT;
 	return settings->audiosink;
 }
 

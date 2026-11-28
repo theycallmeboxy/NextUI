@@ -18,6 +18,7 @@
 
 // gkd350hultra: the pad's Menu and Select, and the gpio-keys volume rocker.
 #define CODE_MENU		316
+#define CODE_HOME		704	// opens the menu too (platform.h: CODE_MENU_ALT)
 #define CODE_SELECT		314
 #define CODE_PLUS		115
 #define CODE_MINUS		114
@@ -113,6 +114,7 @@ int main(int argc, char *argv[]) {
 	uint32_t up_repeat_at = 0;
 	uint32_t down_repeat_at = 0;
 	int menu_pressed = 0;
+	int home_pressed = 0;
 	int select_pressed = 0;
 	int up_pressed = 0;
 	int up_just_pressed = 0;
@@ -128,11 +130,15 @@ int main(int argc, char *argv[]) {
 
 			while (read(inputs[i], &ev, sizeof(ev)) == sizeof(ev)) {
 				if (ignore) continue;
-				if (ev.type != EV_KEY || ev.value > REPEAT) continue;
+				// gpio-keys autorepeats: keymon times its own repeats, so only presses and releases count
+				if (ev.type != EV_KEY || ev.value == REPEAT) continue;
 
 				switch (ev.code) {
 					case CODE_MENU:
 						menu_pressed = ev.value;
+					break;
+					case CODE_HOME:
+						home_pressed = ev.value;
 					break;
 					case CODE_SELECT:
 						select_pressed = ev.value;
@@ -153,6 +159,7 @@ int main(int argc, char *argv[]) {
 
 		if (ignore) {
 			menu_pressed = 0;
+			home_pressed = 0;
 			select_pressed = 0;
 			up_pressed = up_just_pressed = 0;
 			down_pressed = down_just_pressed = 0;
@@ -161,13 +168,13 @@ int main(int argc, char *argv[]) {
 		}
 
 		if (up_just_pressed || (up_pressed && now >= up_repeat_at)) {
-			adjust_up(menu_pressed, select_pressed);
+			adjust_up(menu_pressed || home_pressed, select_pressed);
 			if (up_just_pressed) up_just_pressed = 0;
 			else up_repeat_at += 100;
 		}
 
 		if (down_just_pressed || (down_pressed && now >= down_repeat_at)) {
-			adjust_down(menu_pressed, select_pressed);
+			adjust_down(menu_pressed || home_pressed, select_pressed);
 			if (down_just_pressed) down_just_pressed = 0;
 			else down_repeat_at += 100;
 		}
