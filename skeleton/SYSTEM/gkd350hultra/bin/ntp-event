@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run by BusyBox's ntpd (-S) on its events: once it has stepped or set the clock, keep the RTC in
+# step too, so the time is right after a power-off without network.
+case "$1" in
+	step|stratum) hwclock -u -w 2>/dev/null ;;
+esac
+exit 0

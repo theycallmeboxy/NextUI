@@ -5,3 +5,6 @@ $(PLATFORM):
 	mkdir -p ./build/BOOT/common/$@/
 	cp ./workspace/$@/install/*.png ./build/BOOT/common/$@/
 	cp ./workspace/all/show2/build/$@/show2.elf ./build/BOOT/common/$@/
+
+	# time zones (BasedOS has none): TZDIR points glibc here
+	cp -R ./workspace/$@/build/zoneinfo ./build/SYSTEM/$@/zoneinfo

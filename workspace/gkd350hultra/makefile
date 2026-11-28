@@ -15,12 +15,16 @@ endif
 all: readmes
 
 # BasedOS provides SDL2 (its own, which turns the panel), SDL2_image, SDL2_ttf, alsa-lib, curl,
-# evtest and unzip, so there is nothing to build or bundle beside NextUI's own programs.
+# evtest and unzip. The one thing bundled is the time zone database BasedOS lacks, from the
+# toolchain (gkd350hultra-toolchain's setup.sh), staged for platform/makefile.copy.
 early:
-	@echo "gkd350hultra: no early dependencies (BasedOS provides them)"
+	@test -f "$(PREFIX_LOCAL)/share/zoneinfo/zone.tab" || (echo "error: no zoneinfo in PREFIX_LOCAL=$(PREFIX_LOCAL); rerun gkd350hultra-toolchain's setup.sh" >&2; exit 1)
+	rm -rf build/zoneinfo
+	mkdir -p build
+	cp -R "$(PREFIX_LOCAL)/share/zoneinfo" build/zoneinfo
 
 clean:
-	@true
+	rm -rf build/zoneinfo
 
 ###########################################################
 

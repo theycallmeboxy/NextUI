@@ -22,6 +22,16 @@ export PATH="$SYSTEM_PATH/bin:$PATH"
 export LD_LIBRARY_PATH="$SYSTEM_PATH/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # The built-in pad has no udev entry on BasedOS.
 export SDL_JOYSTICK_DISABLE_UDEV=1
+# BasedOS has no zoneinfo: NextUI's own, and the zone chosen in Settings (read again before each
+# program starts, so a change applies at once).
+export TZDIR="$SYSTEM_PATH/zoneinfo"
+load_timezone() {
+	if [ -s "$USERDATA_PATH/timezone" ]; then
+		TZ=$(cat "$USERDATA_PATH/timezone")
+		export TZ
+	fi
+}
+load_timezone
 
 #######################################
 
@@ -56,6 +66,11 @@ sh "$SYSTEM_PATH/bin/governor.sh" "auto"
 
 keymon.elf > "$LOGS_PATH/keymon.txt" 2>&1 &
 batmon.elf > "$LOGS_PATH/batmon.txt" 2>&1 &
+
+# network time (BusyBox ntpd; it retries until Wi-Fi is up), on unless turned off in Settings
+if [ "$(cat "$USERDATA_PATH/ntp" 2>/dev/null)" != "0" ]; then
+	ntpd -p pool.ntp.org -S "$SYSTEM_PATH/bin/ntp-event" > /dev/null 2>&1
+fi
 
 # start fresh, will be populated on the next connect
 rm -f "$USERDATA_PATH/.asoundrc"
@@ -114,6 +129,7 @@ EXEC_PATH="/tmp/nextui_exec"
 NEXT_PATH="/tmp/next"
 touch "$EXEC_PATH" && sync
 while [ -f "$EXEC_PATH" ]; do
+	load_timezone
 	echo "launch: starting nextui.elf $(date)" >> "$LAUNCH_LOG"
 	nextui.elf > "$LOGS_PATH/nextui.txt" 2>&1
 	EXIT_CODE=$?
@@ -122,6 +138,7 @@ while [ -f "$EXEC_PATH" ]; do
 	sh "$SYSTEM_PATH/bin/governor.sh" "performance"
 
 	if [ -f "$NEXT_PATH" ]; then
+		load_timezone
 		CMD="$(cat "$NEXT_PATH")"
 		parse_hook_cmd "$CMD"
 		"$SYSTEM_PATH/bin/run_hooks.sh" pre-launch.d

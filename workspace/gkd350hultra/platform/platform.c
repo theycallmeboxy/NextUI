@@ -700,8 +700,11 @@ ConnectionStrength PLAT_connectionStrength(void) {
 ///////////////////////////////
 // Clock and time zones
 //
-// BasedOS has no timedatectl and no zoneinfo yet: the time zone list is empty and network time
-// is off until that lands (phase 4). Setting the clock works.
+// BasedOS has no timedatectl and no zoneinfo. NextUI ships the zone database in
+// $SYSTEM_PATH/zoneinfo (TZDIR, set by launch.sh, points glibc at it); the chosen zone is kept in
+// $USERDATA_PATH/timezone and applied as TZ (launch.sh reads it again before each program it
+// starts). Network time is BusyBox's ntpd, on unless $USERDATA_PATH/ntp says 0; each time it
+// steps the clock, bin/ntp-event writes the RTC.
 
 int PLAT_setDateTime(int y, int m, int d, int h, int i, int s) {
 	char cmd[512];
@@ -711,8 +714,20 @@ int PLAT_setDateTime(int y, int m, int d, int h, int i, int s) {
 }
 
 #define MAX_LINE_LENGTH 200
-#define ZONE_PATH "/usr/share/zoneinfo"
-#define ZONE_TAB_PATH ZONE_PATH "/zone.tab"
+
+static const char *zone_dir(void) {
+	const char *dir = getenv("TZDIR");
+	return dir && dir[0] ? dir : "/usr/share/zoneinfo";
+}
+
+// $USERDATA_PATH/<name>, or "" when USERDATA_PATH isn't set.
+static void userdata_file(const char *name, char *path, size_t len) {
+	const char *userdata = getenv("USERDATA_PATH");
+	if (userdata && userdata[0])
+		snprintf(path, len, "%s/%s", userdata, name);
+	else
+		path[0] = '\0';
+}
 
 static char cached_timezones[MAX_TIMEZONES][MAX_TZ_LENGTH];
 static int cached_tz_count = -1;
@@ -726,9 +741,11 @@ void PLAT_initTimezones() {
 		return;
 	cached_tz_count = 0;
 
-	FILE *file = fopen(ZONE_TAB_PATH, "r");
+	char tab[512];
+	snprintf(tab, sizeof(tab), "%s/zone.tab", zone_dir());
+	FILE *file = fopen(tab, "r");
 	if (!file) {
-		LOG_info("No time zones: %s missing\n", ZONE_TAB_PATH);
+		LOG_info("No time zones: %s missing\n", tab);
 		return;
 	}
 
@@ -780,17 +797,42 @@ char *PLAT_getCurrentTimezone() {
 }
 
 void PLAT_setCurrentTimezone(const char* tz) {
-	(void)tz;
-	LOG_info("PLAT_setCurrentTimezone: not supported on BasedOS yet\n");
+	if (cached_tz_count == -1) {
+		LOG_warn("Error: Timezones not initialized. Call PLAT_initTimezones first.\n");
+		return;
+	}
+	char path[512];
+	userdata_file("timezone", path, sizeof(path));
+	if (path[0]) {
+		FILE *f = fopen(path, "w");
+		if (f) {
+			fprintf(f, "%s\n", tz);
+			fclose(f);
+		}
+	}
+	setenv("TZ", tz, 1);
+	tzset();
 }
 
 bool PLAT_getNetworkTimeSync(void) {
-	return false;
+	char path[512];
+	userdata_file("ntp", path, sizeof(path));
+	return !path[0] || !exists(path) || getInt(path) != 0;
 }
 
 void PLAT_setNetworkTimeSync(bool on) {
-	(void)on;
-	LOG_info("PLAT_setNetworkTimeSync: not supported on BasedOS yet\n");
+	char path[512];
+	userdata_file("ntp", path, sizeof(path));
+	if (path[0])
+		putInt(path, on ? 1 : 0);
+
+	const char* system_path = getenv("SYSTEM_PATH");
+	char cmd[512];
+	system("killall ntpd 2>/dev/null");
+	if (on && system_path) {
+		snprintf(cmd, sizeof(cmd), "ntpd -p pool.ntp.org -S \"%s/bin/ntp-event\"", system_path);
+		system(cmd);
+	}
 }
 
 /////////////////////////
