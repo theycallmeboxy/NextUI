@@ -29,6 +29,11 @@ case $INFO in
 	;;
 esac
 
+# GKD 350H Ultra (Rockchip RK3576S) on BasedOS
+if grep -qE '^BASEOS_TARGET="?gkd350hultra"?$' /etc/baseos-release 2>/dev/null; then
+	PLATFORM="gkd350hultra"
+fi
+
 # fallback for tg5040 20240413 recovery firmware
 # TODO: doublecheck interaction with tg3040
 # might need/want to strings /usr/trimui/bin/MainUI during install/update

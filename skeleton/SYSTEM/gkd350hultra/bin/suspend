@@ -1,0 +1,37 @@
+#!/bin/sh
+# Deep sleep on BasedOS. basedos-suspend does the sleep and BasedOS's own wake fixes (the DAC's
+# volume), and returns non-zero when the kernel refused to suspend, which NextUI escalates to a
+# power-off.
+set -u
+exec 0<&-
+
+wifid_running=
+
+# Run pre-sleep hooks synchronously before services are stopped.
+# Subshell ensures a crashing hook cannot block suspend.
+( "$SYSTEM_PATH/bin/run_hooks.sh" pre-sleep.d --sync-only ) >/dev/null 2>&1 || true
+
+if pidof wpa_supplicant >/dev/null; then
+	wifid_running=1
+	>&2 echo "Stopping wpa_supplicant..."
+	"$SYSTEM_PATH/etc/wifi/wifi_init.sh" stop || true
+fi
+
+>&2 echo "Suspending..."
+/usr/sbin/basedos-suspend
+sleep_retval=$?
+>&2 echo "Resumed from suspend ($sleep_retval)."
+
+if [ -x "$SYSTEM_PATH/bin/syncsettings.elf" ]; then
+	"$SYSTEM_PATH/bin/syncsettings.elf" || true
+fi
+
+# Radios take seconds: don't hold up the caller's input handling for them.
+(
+	if [ -n "$wifid_running" ]; then
+		"$SYSTEM_PATH/etc/wifi/wifi_init.sh" start || true
+	fi
+	"$SYSTEM_PATH/bin/run_hooks.sh" post-resume.d
+) >/dev/null 2>&1 &
+
+exit $sleep_retval
