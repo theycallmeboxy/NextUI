@@ -7,8 +7,8 @@ index f34a01587cda48cc28ebdfd7f00151b06ea88c42..6966d3c4802b200dea33bdbe8e96b208
  	CFLAGS += -march=armv8-a
  	LDFLAGS += -static-libgcc -static-libstdc++
 +
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +   TARGET := $(TARGET_NAME)_libretro.so
 +   CC = $(CROSS_COMPILE)gcc
 +   CXX = $(CROSS_COMPILE)g++
@@ -17,7 +17,7 @@ index f34a01587cda48cc28ebdfd7f00151b06ea88c42..6966d3c4802b200dea33bdbe8e96b208
 +   NEED_BPP := 16
 +   fpic := -fPIC
 +   SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-+   CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++   CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +   CFLAGS += -Ofast \
 +   -flto=4 -fwhole-program -fuse-linker-plugin \
 +   -fdata-sections -ffunction-sections -Wl,--gc-sections \

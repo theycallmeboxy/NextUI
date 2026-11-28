@@ -6,8 +6,8 @@ index a22eb5d..c55c8cf 100644
  	FLAGS += -fomit-frame-pointer -march=armv5te -mtune=arm926ej-s
  	fpic := -fPIC
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +	TARGET := $(TARGET_NAME)_libretro.so
 +	CC = $(CROSS_COMPILE)gcc
 +	CXX = $(CROSS_COMPILE)g++
@@ -15,7 +15,7 @@ index a22eb5d..c55c8cf 100644
 +	SHARED := -shared -Wl,--no-undefined
 +	LDFLAGS += -shared -Wl,--version-script=link.T
 +	FLAGS += -DARM -DALIGN_DWORD -falign-functions=16 -pipe -fstack-protector
-+	FLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++	FLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +	fpic := -fPIC
 +	HAVE_NEON = 1
 +

@@ -8,13 +8,13 @@ index 0b7d646c7..2784aa150
  	CFLAGS += $(PLATFORM_FLAGS)
  	CXXFLAGS += $(PLATFORM_FLAGS)
  
-+# Anbernic H700
-+else ifneq (,$(findstring h700,$(platform)))
++# GKD 350H Ultra
++else ifneq (,$(findstring gkd350hultra,$(platform)))
 +	TARGET := $(TARGET_NAME)_libretro.so
 +	CXX=$(CROSS_COMPILE)g++
 +	fpic := -fPIC
 +	SHARED := -shared -Wl,-no-undefined -Wl,--version-script=$(VERSION_SCRIPT)
-+	PLATFORM_FLAGS := -O3 -Ofast -DNDEBUG=1 -fomit-frame-pointer -ffast-math -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a+simd
++	PLATFORM_FLAGS := -O3 -Ofast -DNDEBUG=1 -fomit-frame-pointer -ffast-math -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a+simd
 +	USE_EXPERIMENTAL_FLAGS = 0
 +	HAVE_NEON = 1
 +	USE_CYCLONE = 1

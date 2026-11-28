@@ -6,8 +6,8 @@ index c3d5d3b30d71a8f9ed332482fa2af1c21b02605d..5e710154e499ddd7b1ae699122c38753
     endif
     FLAGS += -D__PS3__
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +   TARGET := $(TARGET_NAME)_libretro.so
 +   CC = $(CROSS_COMPILE)gcc
 +   CXX = $(CROSS_COMPILE)g++
@@ -17,7 +17,7 @@ index c3d5d3b30d71a8f9ed332482fa2af1c21b02605d..5e710154e499ddd7b1ae699122c38753
 +   SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
 +   LDFLAGS += -lrt
 +   CFLAGS += -fomit-frame-pointer -ffast-math -fPIC -flto
-+   CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++   CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +   CPPFLAGS += $(CFLAGS)
 +   LDFLAGS += -flto
 +   ifeq (,$(DEBUG))

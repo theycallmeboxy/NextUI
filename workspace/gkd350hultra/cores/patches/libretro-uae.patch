@@ -6,14 +6,14 @@ index 7e5ff625..d0e5bdf9 100644
        endif
     endif
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +   TARGET := $(TARGET_NAME)_libretro.so
 +   SHARED := -shared -Wl,--version-script=$(CORE_DIR)/libretro/link.T -Wl,--no-undefined
 +   LDFLAGS += -lm -lpthread -ldl
 +   LDFLAGS += -fPIC -flto
 +   fpic := -fPIC
-+   CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a+crc+simd
++   CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a+crc+simd
 +   CFLAGS += -fomit-frame-pointer -ffast-math -fPIC -flto
 +   CFLAGS += -Ofast -flto=4 -fmerge-all-constants -fno-math-errno
 +   CXXFLAGS += $(CFLAGS)

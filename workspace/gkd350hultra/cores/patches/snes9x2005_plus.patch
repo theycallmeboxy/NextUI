@@ -6,8 +6,8 @@ index 07d5368a8e78a020813732239ec369d83e931ede..009f13b8e61c634de4cb83e97785a10b
  	FLAGS += -fomit-frame-pointer -ffast-math -march=armv5te -mtune=arm926ej-s
  	FLAGS += -DFAST_ALIGNED_LSB_WORD_ACCESS -fno-unroll-loops
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +	TARGET := $(TARGET_NAME)_libretro.so
 +	CC = $(CROSS_COMPILE)gcc
 +	CXX = $(CROSS_COMPILE)g++
@@ -24,7 +24,7 @@ index 07d5368a8e78a020813732239ec369d83e931ede..009f13b8e61c634de4cb83e97785a10b
 +	CFLAGS += -fPIC
 +	CFLAGS += -DLSB_FIRST -DFAST_ALIGNED_LSB_WORD_ACCESS -DRIGHTSHIFT_IS_SAR
 +	CFLAGS += -std=c99 -fomit-frame-pointer -ffast-math
-+	CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++	CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +	LDFLAGS += -flto
 +	OPTIMIZE += -Ofast -DNDEBUG=1
 +	ifeq (,$(DEBUG))

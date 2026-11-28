@@ -7,14 +7,14 @@ index be0f1b46bb3ab10be4a9f896f5e8841dd630b35b..f6b4d892627ec2a81b01ddb4da7f0c7a
     fpic := -fPIC
     SHARED := -shared -Wl,--version-script=link.T
 -
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +   TARGET := $(TARGET_NAME)_libretro.so
 +   CC = $(CROSS_COMPILE)gcc
 +   CXX = $(CROSS_COMPILE)g++
 +   AR = $(CROSS_COMPILE)ar
 +   STRIP = $(CROSS_COMPILE)strip
-+   CXXFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++   CXXFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +   fpic := -fPIC
 +   SHARED := -shared -Wl,--version-script=link.T
  else ifeq ($(platform), gcw0)

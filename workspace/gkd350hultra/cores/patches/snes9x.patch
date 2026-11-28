@@ -6,12 +6,12 @@ index 466fa6b..ec40f1a
     endif
  endif
  
-+# h700
-+else ifneq (,$(findstring h700,$(platform)))
++# gkd350hultra
++else ifneq (,$(findstring gkd350hultra,$(platform)))
 +   CC=$(CROSS_COMPILE)gcc
 +   CXX=$(CROSS_COMPILE)g++
 +   CFLAGS += $(LTO)
-+   CXXFLAGS += $(LTO) -O3 -Ofast -march=armv8-a+simd -mtune=cortex-a53 -ffast-math
++   CXXFLAGS += $(LTO) -O3 -Ofast -march=armv8-a+simd -mtune=cortex-a72 -ffast-math
 +   LDFLAGS += $(LTO) -lstdc++ -flto
 +   TARGET := $(TARGET_NAME)_libretro.so
 +   fpic := -fPIC

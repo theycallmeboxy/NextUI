@@ -6,8 +6,8 @@ index 0d1dc08f81a11cef6b3b7238367b1ff27fcf1ead..1f87c76c3242023c4095f0c9087c5276
  	HAVE_ARMv6 = 0
  	LOW_MEMORY = 1
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +	TARGET := $(TARGET_NAME)_libretro.so
 +	CC = $(CROSS_COMPILE)gcc
 +	CXX = $(CROSS_COMPILE)g++
@@ -22,7 +22,7 @@ index 0d1dc08f81a11cef6b3b7238367b1ff27fcf1ead..1f87c76c3242023c4095f0c9087c5276
 +	-fmerge-all-constants -fno-math-errno
 +	CFLAGS += -fPIC
 +	CFLAGS += -fomit-frame-pointer -ffast-math -D__GCW0__
-+	CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++	CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +	HAVE_NEON = 1
 +	BUILTIN_GPU = neon
 +	ARCH = aarch64
@@ -38,7 +38,7 @@ index 0d1dc08f81a11cef6b3b7238367b1ff27fcf1ead..1f87c76c3242023c4095f0c9087c5276
  
  include Makefile
  
-+ifeq ($(platform), h700)
++ifeq ($(platform), gkd350hultra)
 +	CFLAGS := $(filter-out -flto -flto=4 -fuse-linker-plugin -fwhole-program,$(CFLAGS))
 +	LDFLAGS := $(filter-out -flto -flto=4 -fuse-linker-plugin -fwhole-program,$(LDFLAGS))
 +endif

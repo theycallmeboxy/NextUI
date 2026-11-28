@@ -6,15 +6,15 @@ index 62cb321..e50aa6e 100644
     endif
     CFLAGS += -DARM -marm -DALIGN_DWORD -mthumb-interwork -falign-functions=16 -pipe -fstack-protector
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +   TARGET := $(TARGET_NAME)_libretro.so
 +   fpic := -fPIC
 +   SHARED := -shared -Wl,--no-undefined
 +   LDFLAGS += -shared -Wl,--version-script=$(CORE_DIR)/libretro/link.T
 +   HAVE_NEON = 1
 +   CFLAGS += -DARM -DALIGN_DWORD -falign-functions=16 -pipe -fstack-protector
-+   CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++   CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +
  # Wincross64
  else ifeq ($(platform), wincross64)

@@ -6,8 +6,8 @@ index ef2f9e7d1c6041bea8e2c8a61cdd363ed73a7482..ada8785f566af89cc77f5ab2dd9e670b
  	CFLAGS += -ffast-math -fomit-frame-pointer -march=mips32 -mtune=mips32 -mhard-float
  	CFLAGS += -DDINGUX
  
-+# Anbernic H700
-+else ifeq ($(platform), h700)
++# GKD 350H Ultra
++else ifeq ($(platform), gkd350hultra)
 +	TARGET := $(TARGET_NAME)_libretro.so
 +	CC = $(CROSS_COMPILE)gcc
 +	CXX = $(CROSS_COMPILE)g++
@@ -16,7 +16,7 @@ index ef2f9e7d1c6041bea8e2c8a61cdd363ed73a7482..ada8785f566af89cc77f5ab2dd9e670b
 +	fpic := -fPIC
 +	CFLAGS += -DARM
 +	CFLAGS += $(PTHREAD_FLAGS)
-+	CFLAGS += -mtune=cortex-a53 -mcpu=cortex-a53 -march=armv8-a
++	CFLAGS += -mtune=cortex-a72 -mcpu=cortex-a72 -march=armv8-a
 +	CFLAGS += -ffast-math -fomit-frame-pointer
 +	CFLAGS += -DDINGUX
 +	HAVE_NEON = 1

@@ -25,13 +25,16 @@ export SDL_JOYSTICK_DISABLE_UDEV=1
 
 #######################################
 
+# BasedOS's poweroff and reboot return at once and shut down cleanly (rcK) in the background.
+# Wait for that here: returning would let .tmp_update/updater go on to its own sysrq power-off,
+# cutting BasedOS's shutdown short.
 shutdown_now() {
 	if [ -f "/tmp/reboot" ]; then
 		reboot
 	else
 		poweroff
 	fi
-	exit 0
+	while :; do sleep 60; done
 }
 
 [ -f "/tmp/poweroff" ] || [ -f "/tmp/reboot" ] && shutdown_now
@@ -132,4 +135,5 @@ while [ -f "$EXEC_PATH" ]; do
 	[ -f "/tmp/poweroff" ] || [ -f "/tmp/reboot" ] && shutdown_now
 done
 
-poweroff
+touch /tmp/poweroff
+shutdown_now

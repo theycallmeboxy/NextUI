@@ -42,6 +42,12 @@ if [ -z "$PLATFORM" ] && [ -f /usr/trimui/bin/runtrimui.sh ]; then
 	PLATFORM="tg5040"
 fi
 
+# BasedOS's frontend-session runs this updater and restarts it when it exits (showing why after
+# repeated failures, with Wi-Fi and SSH up): hand over to the platform, no forced power-off.
+if [ "$PLATFORM" = "gkd350hultra" ]; then
+	exec /bin/sh /mnt/SDCARD/.tmp_update/$PLATFORM.sh
+fi
+
 /mnt/SDCARD/.tmp_update/$PLATFORM.sh # &> /mnt/SDCARD/boot.txt
 
 # force shutdown so nothing can modify the SD card
