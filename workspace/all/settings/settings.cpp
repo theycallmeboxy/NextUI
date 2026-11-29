@@ -242,7 +242,8 @@ namespace {
             Unknown,
             Trimui,
             Miyoo,
-            Anbernic
+            Anbernic,
+            GKD
         };
 
         enum Model {
@@ -262,7 +263,8 @@ namespace {
             RG35XXSP,
             RG35XXPRO,
             RG28XX,
-            RGCubeXX
+            RGCubeXX,
+            GKD350HUltra
         };
 
         enum Platform {
@@ -270,7 +272,8 @@ namespace {
             tg5040,
             tg5050,
             my355,
-            h700
+            h700,
+            gkd350hultra
         };
 
         DeviceInfo() {
@@ -340,6 +343,10 @@ namespace {
                     m_vendor = Anbernic;
                     m_model = RGCubeXX;
                     m_platform = h700;
+                } else if(exactMatch("gkd350hultra", device)) {
+                    m_vendor = GKD;
+                    m_model = GKD350HUltra;
+                    m_platform = gkd350hultra;
                 }
             }
         }
@@ -377,11 +384,13 @@ namespace {
         bool hasAnalogSticks() const {
             return m_model == SmartPro || m_model == SmartProS || m_model == BrickPro
                 || m_model == RG40XXV || m_model == RG40XXH || m_model == RGCubeXX
-                || m_model == RG34XXSP || m_model == RG35XXH || m_model == RG35XXPRO;
+                || m_model == RG34XXSP || m_model == RG35XXH || m_model == RG35XXPRO
+                || m_model == GKD350HUltra;
         }
 
         bool hasWifi() const {
-            return m_platform == tg5050 || m_platform == tg5040 || m_platform == my355 || m_platform == h700;
+            return m_platform == tg5050 || m_platform == tg5040 || m_platform == my355 || m_platform == h700
+                || m_platform == gkd350hultra;
         }
 
         bool hasBluetooth() const {

@@ -2,6 +2,7 @@
 # MinUI.pak for the GKD 350H Ultra on BasedOS (Rockchip RK3576S)
 
 export PLATFORM="gkd350hultra"
+export DEVICE="gkd350hultra" # one model: Settings (settings.cpp DeviceInfo) and minarch's device tag
 export SDCARD_PATH="/mnt/SDCARD"
 export BIOS_PATH="$SDCARD_PATH/Bios"
 export ROMS_PATH="$SDCARD_PATH/Roms"
