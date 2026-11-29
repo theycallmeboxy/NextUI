@@ -23,9 +23,15 @@ say() {
 	echo "install: $*" >> "$INSTALL_LOG"
 }
 
+# show2 runs from a copy in /tmp: MinUI.zip carries .tmp_update/$PLATFORM/show2.elf, and a running
+# binary can't be overwritten ("Text file busy"). SDL takes SIGTERM, so show2 is stopped with -9
+# (as h700's launch.sh does).
+SHOW_DIR=/tmp/nextui-install
 show_progress() {
 	if [ -z "$SHOWING" ] && [ -x "$SCRIPT_DIR/$PLATFORM/show2.elf" ]; then
-		(cd "$SCRIPT_DIR/$PLATFORM" && ./show2.elf --mode=daemon --image="logo.png" --text="$1" \
+		mkdir -p "$SHOW_DIR"
+		cp "$SCRIPT_DIR/$PLATFORM/show2.elf" "$SCRIPT_DIR/$PLATFORM/logo.png" "$SHOW_DIR/"
+		(cd "$SHOW_DIR" && ./show2.elf --mode=daemon --image="logo.png" --text="$1" \
 			--logoheight=256 --progress=-1 >/dev/null 2>&1 &)
 		SHOWING=1
 		sleep 0.5
@@ -34,8 +40,11 @@ show_progress() {
 }
 
 stop_progress() {
-	[ -n "$SHOWING" ] && { killall show2.elf 2>/dev/null; SHOWING=; }
+	[ -n "$SHOWING" ] && { killall -9 show2.elf 2>/dev/null; SHOWING=; }
 }
+
+# one left by an earlier attempt that failed
+killall -9 show2.elf 2>/dev/null
 
 # extracts <zip> into <dir>, failing the install on an error
 extract() {

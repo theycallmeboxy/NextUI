@@ -125,6 +125,9 @@ parse_hook_cmd() {
 
 #######################################
 
+# kill show2.elf if running
+killall -9 show2.elf > /dev/null 2>&1 || true
+
 EXEC_PATH="/tmp/nextui_exec"
 NEXT_PATH="/tmp/next"
 touch "$EXEC_PATH" && sync
