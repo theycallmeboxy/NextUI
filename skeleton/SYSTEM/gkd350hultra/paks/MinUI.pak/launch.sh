@@ -75,7 +75,9 @@ fi
 
 # start fresh, will be populated on the next connect
 rm -f "$USERDATA_PATH/.asoundrc"
-audiomon.elf > "$LOGS_PATH/audiomon.txt" 2>&1 &
+# audiomon (Bluetooth headsets over D-Bus, USB-C DACs through udev) isn't started: BasedOS runs
+# neither D-Bus nor udev, and it exits at once without them. Sound stays on the built-in DAC; it
+# comes back with the Bluetooth work.
 
 # Bluetooth: not wired up on BasedOS yet (bt_init.sh says so in its log)
 bluetoothon=$(nextval.elf bluetooth | sed -n 's/.*"bluetooth": \([0-9]*\).*/\1/p')
