@@ -59,6 +59,12 @@ static const char *input_names[INPUT_COUNT] = { PAD_NAME, POWER_NAME, VOLUME_NAM
 static int input_fds[INPUT_COUNT] = { -1, -1, -1 };
 static uint32_t last_input_scan = 0;
 static int wake_fd = -1;
+// SIGTERM came in (SDL_QUIT): BasedOS is shutting down (its rcK, the Volume Up + Volume Down
+// power-off) and gives every program 3 s before SIGKILL.
+static int quit_by_signal = 0;
+// Per input: events were dropped (SYN_DROPPED) and the rest up to the next SYN_REPORT is skipped,
+// then the keys are read back as they are.
+static int input_dropped[INPUT_COUNT] = { 0, 0, 0 };
 
 // The stick reports -900..899 (measured travel about -780..760).
 #define STICK_RAW_MAX 900
@@ -270,7 +276,12 @@ static void poll_sdl_input(uint32_t tick) {
 			continue;
 		}
 		else if (event.type == SDL_QUIT) {
-			PWR_powerOff(0);
+			// The power-off button's way (PWR_update: the program's before_sleep, then
+			// PWR_powerOff), so minarch saves first: the game's save, its RTC, the auto state.
+			// PLAT_powerOff then skips its pause, inside BasedOS's 3 s.
+			quit_by_signal = 1;
+			pad.is_pressed &= ~BTN_POWEROFF;
+			pad.just_released |= BTN_POWEROFF;
 			continue;
 		}
 		else if (event.type == SDL_JOYDEVICEADDED || event.type == SDL_JOYDEVICEREMOVED) {
@@ -288,6 +299,38 @@ static int scale_stick(int value) {
 	return (value * 32767) / STICK_RAW_MAX;
 }
 
+// resync_keys <input>: after dropped events, every mapped key as the device has it now (a release
+// that was dropped would leave a button held), and the stick's position.
+static void resync_keys(int i, uint32_t tick) {
+	unsigned long bits[(KEY_CNT + 8 * sizeof(unsigned long) - 1) / (8 * sizeof(unsigned long))] = {0};
+	if (ioctl(input_fds[i], EVIOCGKEY(sizeof(bits)), bits) < 0)
+		return;
+	int held[BTN_ID_COUNT] = {0}, seen[BTN_ID_COUNT] = {0};
+	for (int code = 0; code < KEY_CNT; code++) {
+		int id = -1;
+		int btn = button_from_code(code, &id);
+		if (btn == BTN_NONE || id < 0)
+			continue;
+		seen[id] = 1;
+		if (bits[code / (8 * sizeof(unsigned long))] & (1UL << (code % (8 * sizeof(unsigned long)))))
+			held[id] = 1;
+	}
+	for (int id = 0; id < BTN_ID_COUNT; id++)
+		if (seen[id])
+			apply_button_state(1 << id, id, held[id], tick);
+	if (i == INPUT_PAD) {
+		struct input_absinfo abs;
+		if (ioctl(input_fds[i], EVIOCGABS(ABS_X), &abs) == 0) {
+			pad.laxis.x = scale_stick(abs.value);
+			PAD_setAnalog(BTN_ID_ANALOG_LEFT, BTN_ID_ANALOG_RIGHT, pad.laxis.x, tick + PAD_REPEAT_DELAY);
+		}
+		if (ioctl(input_fds[i], EVIOCGABS(ABS_Y), &abs) == 0) {
+			pad.laxis.y = scale_stick(abs.value);
+			PAD_setAnalog(BTN_ID_ANALOG_UP, BTN_ID_ANALOG_DOWN, pad.laxis.y, tick + PAD_REPEAT_DELAY);
+		}
+	}
+}
+
 static void poll_evdev_input(uint32_t tick) {
 	struct input_event event;
 
@@ -300,6 +343,20 @@ static void poll_evdev_input(uint32_t tick) {
 		while (read(input, &event, sizeof(event)) == sizeof(event)) {
 			int btn = BTN_NONE;
 			int id = -1;
+
+			// The kernel's buffer overflowed (the UI busy for a while, the stick reporting): what
+			// follows up to the next report is partial, so it's skipped and the state read back.
+			if (event.type == EV_SYN && event.code == SYN_DROPPED) {
+				input_dropped[i] = 1;
+				continue;
+			}
+			if (input_dropped[i]) {
+				if (event.type == EV_SYN && event.code == SYN_REPORT) {
+					input_dropped[i] = 0;
+					resync_keys(i, tick);
+				}
+				continue;
+			}
 
 			if (event.type == EV_KEY) {
 				if (event.value > 1)
@@ -502,11 +559,14 @@ void PLAT_enableBacklight(int enable) {
 }
 
 void PLAT_powerOff(int reboot) {
-	if (CFG_getHaptics()) {
+	// Asked by BasedOS's shutdown (SIGTERM): no pulse and no pause, which would use up the 3 s it
+	// gives before SIGKILL; it powers off by itself.
+	if (CFG_getHaptics() && !quit_by_signal) {
 		VIB_singlePulse(VIB_bootStrength, VIB_bootDuration_ms);
 	}
 	system("rm -f /tmp/nextui_exec && sync");
-	sleep(2);
+	if (!quit_by_signal)
+		sleep(2);
 
 	SetRawVolume(MUTE_VOLUME_RAW);
 	PLAT_enableBacklight(0);
@@ -653,7 +713,12 @@ void PLAT_getOsVersionInfo(char* output_str, size_t max_len) {
 	getFile("/proc/sys/kernel/osrelease", kernel, sizeof(kernel));
 	trimTrailingNewlines(os_release);
 	trimTrailingNewlines(kernel);
-	snprintf(output_str, max_len, "%s%s%s", os_release[0] != ' ' ? os_release : "BasedOS", kernel[0] ? " / Linux " : "", kernel);
+	// No build (an empty BASEOS_BUILD) leaves a trailing space; nothing read at all, "BasedOS".
+	size_t n = strlen(os_release);
+	while (n > 0 && os_release[n - 1] == ' ')
+		os_release[--n] = '\0';
+	snprintf(output_str, max_len, "%s%s%s", os_release[0] && os_release[0] != ' ' ? os_release : "BasedOS",
+		kernel[0] ? " / Linux " : "", kernel);
 }
 
 ///////////////////////////////
@@ -817,13 +882,21 @@ void PLAT_setCurrentTimezone(const char* tz) {
 		LOG_warn("Error: Timezones not initialized. Call PLAT_initTimezones first.\n");
 		return;
 	}
+	// Every program sets the zone again as it starts (GFX_init): the card is written only when it
+	// changes, and the default (UTC, with no zone chosen) isn't written as a choice.
 	char path[512];
 	userdata_file("timezone", path, sizeof(path));
-	if (path[0]) {
-		FILE *f = fopen(path, "w");
-		if (f) {
-			fprintf(f, "%s\n", tz);
-			fclose(f);
+	if (path[0] && tz && strcmp(tz, "UTC") != 0) {
+		char was[256] = {0};
+		if (exists(path))
+			getFile(path, was, sizeof(was));
+		trimTrailingNewlines(was);
+		if (strcmp(was, tz) != 0) {
+			FILE *f = fopen(path, "w");
+			if (f) {
+				fprintf(f, "%s\n", tz);
+				fclose(f);
+			}
 		}
 	}
 	setenv("TZ", tz, 1);

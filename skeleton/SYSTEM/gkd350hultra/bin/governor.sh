@@ -15,8 +15,16 @@ A72=/sys/devices/system/cpu/cpufreq/policy4
 GPU=/sys/class/devfreq/27800000.gpu
 DDR=/sys/class/devfreq/dmc
 
-# The A72s online and the A53s parked (once a boot; cpu0 last, after its interrupts move away).
+# The A72s online and the A53s parked (cpu0 last, after its interrupts move away). Done when it
+# isn't so already: launch.sh calls this around every program, and the state stays put.
+parked() {
+	[ "$(cat /sys/devices/system/cpu/cpu0/online 2>/dev/null)" = 0 ] || return 1
+	for c in 4 5 6 7; do
+		[ "$(cat /sys/devices/system/cpu/cpu$c/online 2>/dev/null)" = 1 ] || return 1
+	done
+}
 park_a53s() {
+	parked && return 0
 	for c in 4 5 6 7; do
 		echo 1 > /sys/devices/system/cpu/cpu$c/online 2>/dev/null
 	done

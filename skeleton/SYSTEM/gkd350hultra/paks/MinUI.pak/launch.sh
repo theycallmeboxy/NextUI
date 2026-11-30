@@ -37,8 +37,8 @@ load_timezone
 #######################################
 
 # BasedOS's poweroff and reboot return at once and shut down cleanly (rcK) in the background.
-# Wait for that here: returning would let .tmp_update/updater go on to its own sysrq power-off,
-# cutting BasedOS's shutdown short.
+# Wait for that here: this script is the frontend BasedOS started (the updater and boot.sh exec
+# into it), and if it ended, BasedOS would start NextUI again in the middle of the shutdown.
 shutdown_now() {
 	if [ -f "/tmp/reboot" ]; then
 		reboot
@@ -137,9 +137,19 @@ touch "$EXEC_PATH" && sync
 while [ -f "$EXEC_PATH" ]; do
 	load_timezone
 	echo "launch: starting nextui.elf $(date)" >> "$LAUNCH_LOG"
+	STARTED=$(cut -d. -f1 /proc/uptime)
 	nextui.elf > "$LOGS_PATH/nextui.txt" 2>&1
 	EXIT_CODE=$?
 	echo "launch: nextui.elf exited $EXIT_CODE $(date)" >> "$LAUNCH_LOG"
+	# A crash right away (a failing status, no program asked for, within 15 s) ends this session
+	# instead of looping here: BasedOS starts NextUI again, and after five quick exits in a row
+	# stops and says the frontend isn't starting. What this script started goes with it.
+	if [ "$EXIT_CODE" -ne 0 ] && [ ! -f "$NEXT_PATH" ] &&
+		[ $(( $(cut -d. -f1 /proc/uptime) - STARTED )) -lt 15 ]; then
+		echo "launch: nextui.elf failed at start; leaving it to BasedOS" >> "$LAUNCH_LOG"
+		killall keymon.elf batmon.elf ntpd 2>/dev/null
+		exit 1
+	fi
 	# default launched paks to performance, they can change it themselves after launch if they want
 	sh "$SYSTEM_PATH/bin/governor.sh" "performance"
 

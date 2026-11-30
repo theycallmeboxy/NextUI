@@ -133,7 +133,9 @@ extern int dev_has_lstick;
 #define BTN_WAKE 			BTN_POWER
 #define BTN_MOD_VOLUME 		BTN_NONE
 #define BTN_MOD_BRIGHTNESS 	BTN_MENU
-#define BTN_MOD_COLORTEMP 	BTN_SELECT
+// No colour temperature on this panel (SetRawColortemp does nothing, Settings hides it): no
+// modifier for it, so Select is just Select.
+#define BTN_MOD_COLORTEMP 	BTN_NONE
 #define BTN_MOD_PLUS 		BTN_PLUS
 #define BTN_MOD_MINUS 		BTN_MINUS
 

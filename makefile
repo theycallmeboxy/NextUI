@@ -124,15 +124,20 @@ ifneq (,$(filter $(PLATFORM),tg5040 tg5050 h700 gkd350hultra my355))
 
 	# ROM decompression and SRM support
 	cp ./workspace/all/minarch/build/$(PLATFORM)/libzip.* ./build/SYSTEM/$(PLATFORM)/lib/
+	# libchdr for RetroAchievements
+	cp ./workspace/all/minarch/build/$(PLATFORM)/libchdr.so.* ./build/SYSTEM/$(PLATFORM)/lib/
+ifneq ($(PLATFORM),gkd350hultra)
+	# (gkd350hultra: these are BasedOS's own, in its /usr/lib, the very builds NextUI was linked
+	# against; a copy on the card would come first for every program NextUI starts, wpa_supplicant
+	# too, and could fall out of step with the system's.)
 	cp ./workspace/all/minarch/build/$(PLATFORM)/libbz2.* ./build/SYSTEM/$(PLATFORM)/lib/
 	cp ./workspace/all/minarch/build/$(PLATFORM)/liblzma.* ./build/SYSTEM/$(PLATFORM)/lib/
 	cp ./workspace/all/minarch/build/$(PLATFORM)/libzstd.* ./build/SYSTEM/$(PLATFORM)/lib/
-
-	# libchdr and libcrypto for RetroAchievements
-	cp ./workspace/all/minarch/build/$(PLATFORM)/libchdr.so.* ./build/SYSTEM/$(PLATFORM)/lib/
+	# libcrypto for RetroAchievements
 	cp ./workspace/all/minarch/build/$(PLATFORM)/libcrypto.so.* ./build/SYSTEM/$(PLATFORM)/lib/
+endif
 
-ifneq (,$(filter $(PLATFORM),tg5040 h700 gkd350hultra))
+ifneq (,$(filter $(PLATFORM),tg5040 h700))
 	# liblz4 for Rewind support
 	cp -L ./workspace/all/minarch/build/$(PLATFORM)/liblz4.so.1 ./build/SYSTEM/$(PLATFORM)/lib/
 endif
