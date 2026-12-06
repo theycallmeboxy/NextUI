@@ -2,7 +2,7 @@
 # NOTE: becomes .tmp_update/gkd350hultra.sh
 #
 # GKD 350H Ultra on BasedOS: BasedOS's frontend-session finds .tmp_update/updater on the card and
-# runs it; the updater picks this platform from /etc/baseos-release. Installs MinUI.zip and any
+# runs it; the updater picks this platform from /etc/basedos-release. Installs MinUI.zip and any
 # .pakz at the card's root (with progress on screen), then starts NextUI.
 
 PLATFORM="gkd350hultra"

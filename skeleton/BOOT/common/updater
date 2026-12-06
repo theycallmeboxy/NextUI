@@ -30,7 +30,7 @@ case $INFO in
 esac
 
 # GKD 350H Ultra (Rockchip RK3576S) on BasedOS
-if grep -qE '^BASEOS_TARGET="?gkd350hultra"?$' /etc/baseos-release 2>/dev/null; then
+if grep -qE '^BASEDOS_TARGET="?gkd350hultra"?$' /etc/basedos-release 2>/dev/null; then
 	PLATFORM="gkd350hultra"
 fi
 

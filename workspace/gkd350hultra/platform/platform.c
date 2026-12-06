@@ -705,7 +705,7 @@ char* PLAT_getModel(void) {
 void PLAT_getOsVersionInfo(char* output_str, size_t max_len) {
 	char os_release[256] = {0};
 	char kernel[128] = {0};
-	FILE *fp = popen(". /etc/baseos-release 2>/dev/null; printf '%s %s' \"$BASEOS_NAME\" \"$BASEOS_BUILD\"", "r");
+	FILE *fp = popen(". /etc/basedos-release 2>/dev/null; printf '%s %s' \"$BASEDOS_NAME\" \"$BASEDOS_BUILD\"", "r");
 	if (fp) {
 		fgets(os_release, sizeof(os_release), fp);
 		pclose(fp);
@@ -713,7 +713,7 @@ void PLAT_getOsVersionInfo(char* output_str, size_t max_len) {
 	getFile("/proc/sys/kernel/osrelease", kernel, sizeof(kernel));
 	trimTrailingNewlines(os_release);
 	trimTrailingNewlines(kernel);
-	// No build (an empty BASEOS_BUILD) leaves a trailing space; nothing read at all, "BasedOS".
+	// No build (an empty BASEDOS_BUILD) leaves a trailing space; nothing read at all, "BasedOS".
 	size_t n = strlen(os_release);
 	while (n > 0 && os_release[n - 1] == ' ')
 		os_release[--n] = '\0';
