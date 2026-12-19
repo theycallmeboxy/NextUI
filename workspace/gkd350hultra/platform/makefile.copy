@@ -8,3 +8,7 @@ $(PLATFORM):
 
 	# time zones (BasedOS has none): TZDIR points glibc here
 	cp -R ./workspace/$@/build/zoneinfo ./build/SYSTEM/$@/zoneinfo
+
+	# Files tool (NextCommander, built in workspace/gkd350hultra/makefile)
+	cp ./workspace/$@/other/NextCommander/output/NextCommander ./build/EXTRAS/Tools/$@/Files.pak/
+	cp -r ./workspace/$@/other/NextCommander/res ./build/EXTRAS/Tools/$@/Files.pak/
