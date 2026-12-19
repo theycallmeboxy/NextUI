@@ -6,7 +6,10 @@
 # As spruce runs this device: the four A72s (policy4, 408-2208 MHz) in every mode, the A53s
 # (cpus 0-3) parked, interrupts on cpu4. A72 steps up to 1416 MHz all run at the regulator's
 # voltage floor, so powersave stops there.
-#   auto         conservative 408-2016 MHz, GPU simple_ondemand, DDR dmc_ondemand
+#   auto         conservative 1008-2016 MHz, GPU simple_ondemand, DDR dmc_ondemand. Not from 408:
+#                each frame waits for the GPU and for BasedOS's screen turn, so a game can miss
+#                60 fps while the CPU looks half idle and the governor stays at the bottom (GBC
+#                with the real-gba shader: 45-49 fps at 408, 60 from 1008). Same voltage as 408.
 #   performance  2016 MHz, GPU and DDR at their top
 #   powersave    conservative 408-1416 MHz, GPU simple_ondemand, DDR at its lowest
 
@@ -54,7 +57,7 @@ park_a53s
 
 case "$MODE" in
 	auto)
-		cpu conservative 408000 2016000
+		cpu conservative 1008000 2016000
 		devfreq "$GPU" simple_ondemand
 		devfreq "$DDR" dmc_ondemand
 		;;
