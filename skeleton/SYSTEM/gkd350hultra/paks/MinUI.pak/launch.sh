@@ -17,8 +17,9 @@ export HOOKS_PATH="$USERDATA_PATH/.hooks"
 export HOME="$USERDATA_PATH"
 LAUNCH_LOG="$LOGS_PATH/launch.txt"
 
-# NextUI's programs and libraries first, then BasedOS's (its SDL2 turns the portrait panel;
-# stock's Mali GLES comes through BasedOS's library path).
+# NextUI's programs and libraries first, then BasedOS's (the portrait panel is turned by a
+# DRM library BasedOS preloads into every program; stock's Mali GLES comes through its library
+# path).
 export PATH="$SYSTEM_PATH/bin:$PATH"
 export LD_LIBRARY_PATH="$SYSTEM_PATH/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # The built-in pad has no udev entry on BasedOS.
@@ -75,9 +76,10 @@ fi
 
 # start fresh, will be populated on the next connect
 rm -f "$USERDATA_PATH/.asoundrc"
-# audiomon (Bluetooth headsets over D-Bus, USB-C DACs through udev) isn't started: BasedOS runs
-# neither D-Bus nor udev, and it exits at once without them. Sound stays on the built-in DAC; it
-# comes back with the Bluetooth work.
+# audiomon: USB-C DACs work (it watches the kernel's sound card events, which need no udevd).
+# Bluetooth headsets still aren't wired up: BasedOS doesn't start D-Bus by itself, and audiomon
+# carries on without it.
+audiomon.elf > "$LOGS_PATH/audiomon.txt" 2>&1 &
 
 # Bluetooth: not wired up on BasedOS yet (bt_init.sh says so in its log)
 bluetoothon=$(nextval.elf bluetooth | sed -n 's/.*"bluetooth": \([0-9]*\).*/\1/p')
@@ -147,7 +149,7 @@ while [ -f "$EXEC_PATH" ]; do
 	if [ "$EXIT_CODE" -ne 0 ] && [ ! -f "$NEXT_PATH" ] &&
 		[ $(( $(cut -d. -f1 /proc/uptime) - STARTED )) -lt 15 ]; then
 		echo "launch: nextui.elf failed at start; leaving it to BasedOS" >> "$LAUNCH_LOG"
-		killall keymon.elf batmon.elf ntpd 2>/dev/null
+		killall keymon.elf batmon.elf audiomon.elf ntpd 2>/dev/null
 		exit 1
 	fi
 	# default launched paks to performance, they can change it themselves after launch if they want

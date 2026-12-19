@@ -31,6 +31,9 @@ CXXFLAGS += -I$(PREFIX_LOCAL)/include -DPLATFORM=\"$(PLATFORM)\" $$(pkg-config -
 ifeq ($(PLATFORM),h700)
 CXXFLAGS += -DH700_BLUEALSA_NO_DELAY
 endif
+ifeq ($(PLATFORM),gkd350hultra)
+CXXFLAGS += -DUSB_DAC_PLUG
+endif
 LDFLAGS += -L$(PREFIX_LOCAL)/lib -lmsettings
 
 SRCS = audiomon.cpp

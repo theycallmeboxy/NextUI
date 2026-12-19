@@ -71,10 +71,18 @@ void writeAudioFile(const std::string& device_identifier, DeviceType type) {
         log("Updated .asoundrc with Bluetooth device: " + device_identifier);
     } else if (type == DEVICE_USB_AUDIO) {
         // USB Audio configuration using ALSA card
+#ifdef USB_DAC_PLUG
+        // plug converts formats: some DACs take only S24_3LE, which SDL can't open on raw hw
+        f << "pcm.!default {\n"
+          << "    type plug\n"
+          << "    slave.pcm \"hw:" << device_identifier << ",0\"\n"
+          << "}\n"
+#else
         f << "pcm.!default {\n"
           << "    type hw\n"
           << "    card " << device_identifier << "\n"
           << "}\n"
+#endif
           << "ctl.!default {\n"
           << "    type hw\n"
           << "    card " << device_identifier << "\n"
@@ -296,16 +304,16 @@ int main(int argc, char* argv[]) {
     dbus_error_init(&err);
 
     DBusConnection* conn = dbus_bus_get(DBUS_BUS_SYSTEM, &err);
+    // without a system D-Bus (BasedOS doesn't start one) carry on with USB sound cards only
     if (!conn) {
-        log("Failed to connect to system D-Bus");
-        return 1;
+        log("No system D-Bus: Bluetooth isn't watched, USB audio only");
+    } else {
+        log("Connected to system D-Bus");
+        dbus_bus_add_match(conn,
+            "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'",
+            nullptr);
+        dbus_connection_flush(conn);
     }
-    log("Connected to system D-Bus");
-
-    dbus_bus_add_match(conn,
-        "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'",
-        nullptr);
-    dbus_connection_flush(conn);
 
     // Initialize udev
     struct udev* udev = udev_new();
@@ -337,7 +345,7 @@ int main(int argc, char* argv[]) {
     int dbus_fd = -1;
     
     // Try to get D-Bus file descriptor
-    if (!dbus_connection_get_unix_fd(conn, &dbus_fd)) {
+    if (conn && !dbus_connection_get_unix_fd(conn, &dbus_fd)) {
         log("Warning: Could not get D-Bus file descriptor, will use polling");
         dbus_fd = -1;
     }
@@ -371,7 +379,7 @@ int main(int argc, char* argv[]) {
         }
         
         // Handle D-Bus events
-        if (dbus_fd >= 0 && FD_ISSET(dbus_fd, &readfds)) {
+        if (conn && dbus_fd >= 0 && FD_ISSET(dbus_fd, &readfds)) {
             dbus_connection_read_write(conn, 0);
             
             while (DBusMessage* msg = dbus_connection_pop_message(conn)) {
