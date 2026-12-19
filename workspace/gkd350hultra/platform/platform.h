@@ -143,9 +143,10 @@ extern int dev_has_lstick;
 
 // No HDMI port (HAS_HDMI stays undefined), no LEDs (MAX_LIGHTS stays 0).
 
-// The panel is 1440x1600 portrait, mounted landscape: BasedOS's SDL2 turns it (RGA), so SDL
-// programs see 1600x1440 upright. A first guess at the scale (400x360 UI units, as a 720p
-// device at 2x is 640x360); to be tuned on the unit.
+// The panel is 1440x1600 portrait, mounted landscape: one DRM rotation library BasedOS preloads
+// into every program (libbasedos_drm_rotate.so) turns it, so SDL programs see 1600x1440 upright.
+// The scale: 400x360 UI units (a 720p device at 2x is 640x360), the same physical size as a
+// TrimUI Brick's at 3x. Checked on the unit 2026-11-29.
 #define FIXED_SCALE 	4
 #define FIXED_WIDTH		1600
 #define FIXED_HEIGHT	1440
