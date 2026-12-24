@@ -1,6 +1,7 @@
 #include <math.h>
 #include <SDL2/SDL.h>
 #include "ma_internal.h"
+#include "ma_audio.h"
 #include "ma_cheats.h"
 #include "ma_rewind.h"
 #include "ma_input.h"
